@@ -133,15 +133,26 @@ class World:
         if self.phase in (Phase.OVER, Phase.WON):
             return
         if self.phase != Phase.PLAYING:
-            self.phase_left -= dt
-            if self.phase_left <= 0:
-                self._end_phase()
-            return
-        if self.pause_left > 0:
-            self.pause_left -= dt
-            if self.pause_left <= 0:
-                self.popup = None
-            return
+            self._wait(dt)  # ready, dying or cleared animation
+        elif self.pause_left > 0:
+            self._freeze_after_eating(dt)
+        else:
+            self._play(dt)
+
+    def _wait(self, dt: float) -> None:
+        """Count down an animation, then move to what follows it."""
+        self.phase_left -= dt
+        if self.phase_left <= 0:
+            self._end_phase()
+
+    def _freeze_after_eating(self, dt: float) -> None:
+        """Short stop that lets the player read the ghost points."""
+        self.pause_left -= dt
+        if self.pause_left <= 0:
+            self.popup = None
+
+    def _play(self, dt: float) -> None:
+        """Move everyone once. The phase can change at any step."""
         if not self.cheats.stop_time:
             self.time_left -= dt
             if self.time_left <= 0:
@@ -152,7 +163,7 @@ class World:
         speed = PLAYER_SPEED * (1.7 if self.cheats.boost else 1.0)
         self.player.advance(self.maze, speed * dt)
         self._eat()
-        if self.phase != Phase.PLAYING:
+        if self.phase != Phase.PLAYING:  # that was the last gum
             return
         self._collide()
         if self.phase == Phase.PLAYING and not self.cheats.freeze:

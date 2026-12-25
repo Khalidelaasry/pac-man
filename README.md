@@ -24,7 +24,8 @@ make package          # dist/GumRush-<system>.zip
 ```
 
 Controls: arrows / WASD / ZQSD to move, Esc or P to pause.
-The window can be resized or maximised; the game redraws to fit it.
+The window can be resized or maximised; the game redraws to fit it. This
+is an extra that MLX does not offer (see MLX_EQUIVALENTS.md).
 
 ### Cheat mode
 
@@ -88,11 +89,10 @@ To re-install another copy: `make install MAZE_WHEEL=path/to.whl`.
   alternate; frightened ghosts flee.
 * When the timer reaches zero the player loses a life, the clock restarts
   and eaten gums stay eaten.
-* Graphics use only operations with an MLX equivalent: open a window,
-  create images, write pixels, copy an image to the window, read key events.
-  Characters and items are PNG sheets in `assets/`, loaded like
-  `mlx_png_file_to_image`. Resizing copies pixels (MLX has no scaling).
-  Walls are rectangles and the font is our own.
+* Everything on screen is a PNG from `assets/` (characters, walls, letters,
+  boxes). `game/painter.py` loads them like `mlx_png_file_to_image`. MLX has
+  no scaling, so resizing copies pixels. Every pygame call and its MLX
+  counterpart is listed in [MLX_EQUIVALENTS.md](MLX_EQUIVALENTS.md).
 
 ## General Software Architecture
 
@@ -104,12 +104,12 @@ To re-install another copy: `make install MAZE_WHEEL=path/to.whl`.
 | `game/maze.py` | `Maze`, adapter for the external package |
 | `game/entities.py` | `Actor` with subclasses `Player` and `Ghost` |
 | `game/world.py` | `World`: rules, levels, scoring, cheats (no graphics) |
-| `game/gfx.py` | images, rectangles, bitmap `Text`, scaled `Canvas` |
-| `game/sprites.py` | loads, cuts and resizes the sheets in `assets/` |
-| `game/renderer.py` | `Board`: draws a `World` |
-| `game/app.py` | `App`: window, loop, screens |
+| `game/painter.py` | `Painter`: loads, resizes and places images |
+| `game/renderer.py` | shows a running game |
+| `game/menus.py` | shows the other screens |
+| `game/app.py` | `App`: window, loop, keyboard |
 
-`App` owns `Highscores`, `Board` and `World`. `World` owns a `Maze`, a
+`App` owns `Highscores`, `Painter` and `World`. See [CODE_GUIDE.md](CODE_GUIDE.md). `World` owns a `Maze`, a
 `Player` and four `Ghost`s.
 
 ## Project Management

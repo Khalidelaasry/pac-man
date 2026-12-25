@@ -10,6 +10,7 @@ Automated tests: `make test` (config, highscores, maze, rules).
 | All 10 levels completable | invincible bot | pass |
 | Menu, play, frightened, help, name screens | screenshots, no display | pass |
 | Keyboard play in a real window | manual | to do |
+| Name entry with letters, digits and keypad | manual | to do |
 | Maximise and resize the window | manual | to do |
 | Pause, resume, return to menu | manual | to do |
 | Every cheat key | manual | to do |

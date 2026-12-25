@@ -2,11 +2,19 @@
 
 import json
 import os
+import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List
 
 MIN_LEVELS = 10
 MIN_SIZE, MAX_WIDTH, MAX_HEIGHT = 7, 40, 36
+# Strings are matched too, so that "//" inside a string is left alone.
+COMMENT_OR_STRING = re.compile(
+    r'''(?P<string>"(?:\\.|[^"\\\n])*")  # a JSON string
+       | //[^\n]*                     # // to the end of the line
+       | /\*.*?\*/                    # /* block */
+       | ^[ \t]*\#[^\n]*              # # at the start of a line
+    ''', re.VERBOSE | re.MULTILINE | re.DOTALL)
 DEFAULT_SIZES = [(15, 11), (15, 11), (15, 13), (15, 13), (17, 13),
                  (17, 13), (17, 13), (17, 15), (17, 15), (17, 15)]
 
@@ -63,40 +71,13 @@ def strip_comments(text: str) -> str:
     Returns:
         Plain JSON text, with line numbers preserved.
     """
-    out: List[str] = []
-    i = 0
-    in_string = False
-    line_start = True
-    while i < len(text):
-        char = text[i]
-        pair = text[i:i + 2]
-        if in_string:
-            out.append(char)
-            if char == "\\" and i + 1 < len(text):
-                out.append(text[i + 1])
-                i += 1
-            elif char == '"':
-                in_string = False
-        elif pair == "//" or (char == "#" and line_start):
-            while i < len(text) and text[i] != "\n":
-                i += 1
-            continue
-        elif pair == "/*":
-            end = text.find("*/", i + 2)
-            if end < 0:
-                raise ConfigError("unterminated /* comment")
-            out.append("\n" * text.count("\n", i, end))
-            i = end + 2
-            continue
-        else:
-            out.append(char)
-            in_string = char == '"'
-        if char == "\n":
-            line_start = True
-        elif not char.isspace():
-            line_start = False
-        i += 1
-    return "".join(out)
+    def replace(found: "re.Match[str]") -> str:
+        """Keep strings; turn a comment into its line breaks."""
+        if found.group("string"):
+            return found.group()
+        return "\n" * found.group().count("\n")
+
+    return COMMENT_OR_STRING.sub(replace, text)
 
 
 def _number(data: Dict[str, Any], key: str, default: int,

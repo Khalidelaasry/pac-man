@@ -37,6 +37,16 @@ class MazeError(Exception):
     """The maze package failed or returned something unusable."""
 
 
+def is_grid(grid: object) -> bool:
+    """Tell whether this is a non-empty rectangle of integers."""
+    if not isinstance(grid, list) or not grid:
+        return False
+    if not all(isinstance(row, list) and row for row in grid):
+        return False
+    same_length = all(len(row) == len(grid[0]) for row in grid)
+    return same_length and all(isinstance(v, int) for row in grid for v in row)
+
+
 class Maze:
     """Walls of one level plus path queries."""
 
@@ -49,11 +59,7 @@ class Maze:
         Raises:
             MazeError: If the grid is not a rectangle of integers.
         """
-        if (not isinstance(grid, list) or not grid
-                or not all(isinstance(row, list) for row in grid)
-                or not grid[0]
-                or any(len(row) != len(grid[0]) for row in grid)
-                or any(not isinstance(v, int) for row in grid for v in row)):
+        if not is_grid(grid):
             raise MazeError("maze generator returned an invalid grid")
         self.grid = [list(row) for row in grid]
         self.height = len(grid)
