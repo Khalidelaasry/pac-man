@@ -1,0 +1,11 @@
+GUM RUSH
+
+Start:    unzip, open the GumRush folder, run GumRush (GumRush.exe on Windows).
+Move:     arrows, WASD or ZQSD
+Pause:    Esc or P
+Screen:   maximise or resize the window
+Goal:     eat every gum. Berries make the spirits edible for a few seconds.
+Cheats:   press C, then I invincible, N skip level, F freeze, L extra life,
+          B speed boost, T stop timer, E make spirits edible.
+Options:  edit config.json next to the program (lives, points, time, levels).
+Scores:   saved in highscores.json in the same folder.

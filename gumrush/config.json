@@ -1,0 +1,28 @@
+# Gum Rush settings. Lines starting with # are comments.
+# // and /* */ comments are accepted too.
+{
+  "highscore_filename": "highscores.json",
+  "lives": 3,
+  /* 0 = a gum in every corridor cell, N = exactly N gums per level */
+  "pacgum": 0,
+  "points_per_pacgum": 10,
+  "points_per_super_pacgum": 50,
+  "points_per_ghost": 200,
+  "ghost_combo": false,     // true: 200, 400, 800, 1600 like an arcade
+  "seed": 42,               // maze of level 1, 0 = random
+  "level_max_time": 90,     // seconds
+  "power_time": 8,          // edible time on level 1, shrinks each level
+  "ghost_respawn_time": 5,
+  "level": [
+    { "width": 15, "height": 11 },
+    { "width": 15, "height": 11 },
+    { "width": 15, "height": 13 },
+    { "width": 15, "height": 13 },
+    { "width": 17, "height": 13 },
+    { "width": 17, "height": 13 },
+    { "width": 17, "height": 13 },
+    { "width": 17, "height": 15 },
+    { "width": 17, "height": 15 },
+    { "width": 17, "height": 15 }
+  ]
+}
