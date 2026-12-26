@@ -3,6 +3,8 @@
 import math
 from typing import Tuple
 
+import pygame
+
 from game.maze import DIRECTIONS, Cell
 from game.painter import HEIGHT, WIDTH, Painter
 from game.world import DYING_TIME, Phase, World
@@ -60,9 +62,8 @@ def draw_walls(painter: Painter, grid: Grid, world: World,
     flash = int(world.phase == Phase.CLEARED and int(clock * 6) % 2)
     for y in range(world.maze.height):
         for x in range(world.maze.width):
-            painter.image("walls", grid.left + x * grid.tile,
-                          grid.top + y * grid.tile, grid.tile, grid.tile,
-                          wall_picture(world, (x, y)), flash)
+            painter.centered("walls", *grid.center(x, y), grid.tile,
+                             wall_picture(world, (x, y)), flash)
 
 
 def draw_gums(painter: Painter, grid: Grid, world: World,
@@ -126,9 +127,9 @@ def draw_circle_of_stars(painter: Painter, x: float, y: float,
     ``color`` is a column of stars.png: 0 green, 1 gold, 2 to 5 ghosts.
     """
     for i in range(count):
-        turn = angle + i * 2 * math.pi / count
-        painter.centered("stars", x + math.cos(turn) * radius,
-                         y + math.sin(turn) * radius, size, color)
+        offset = pygame.math.Vector2(radius, 0)
+        offset.rotate_ip_rad(angle + i * math.tau / count)
+        painter.centered("stars", x + offset.x, y + offset.y, size, color)
 
 
 def draw_top_bar(painter: Painter, world: World) -> None:

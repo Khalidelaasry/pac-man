@@ -115,7 +115,7 @@ def draw_error(painter: Painter, message: str) -> None:
 
 def draw_pause(painter: Painter, selected: int) -> None:
     """Box shown over the paused game."""
-    painter.image("pause_box", 276, 266, 248, 178)
+    painter.box(276, 266, 248, 178)
     painter.text("PAUSED", MIDDLE, 292, 4, "yellow")
     draw_choices(painter, PAUSE, selected, 350, 40)
 
@@ -130,7 +130,7 @@ def draw_banner(painter: Painter, world: World) -> None:
         label = "TIME UP!"
     else:
         return
-    painter.image("banner", 220, 338, 360, 53)
+    painter.box(220, 338, 360, 53)
     painter.text(label, MIDDLE, 354, 3, "yellow")
 
 
@@ -150,7 +150,7 @@ def draw_end(painter: Painter, world: World, name: str,
             painter.ghost(x, 290, 60, kind, int(clock * 6), scared=1)
     painter.text(f"FINAL SCORE  {world.score}", MIDDLE, 360, 4)
     painter.text("ENTER YOUR NAME", MIDDLE, 440, 3, "grey")
-    painter.image("name_box", 266, 486, 268, 58)
+    painter.box(266, 486, 268, 58)
     blink = int(clock * 3) % 2 and len(name) < MAX_NAME
     painter.text(name + ("_" if blink else " "), 292, 505, 3, "yellow",
                  "left")

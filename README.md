@@ -24,8 +24,7 @@ make package          # dist/GumRush-<system>.zip
 ```
 
 Controls: arrows / WASD / ZQSD to move, Esc or P to pause.
-The window can be resized or maximised; the game redraws to fit it. This
-is an extra that MLX does not offer (see MLX_EQUIVALENTS.md).
+The window can be resized or maximised; the picture is scaled to fit it.
 
 ### Cheat mode
 
@@ -89,10 +88,10 @@ To re-install another copy: `make install MAZE_WHEEL=path/to.whl`.
   alternate; frightened ghosts flee.
 * When the timer reaches zero the player loses a life, the clock restarts
   and eaten gums stay eaten.
-* Everything on screen is a PNG from `assets/` (characters, walls, letters,
-  boxes). `game/painter.py` loads them like `mlx_png_file_to_image`. MLX has
-  no scaling, so resizing copies pixels. Every pygame call and its MLX
-  counterpart is listed in [MLX_EQUIVALENTS.md](MLX_EQUIVALENTS.md).
+* Everything is drawn on a fixed 800x720 canvas, which pygame scales to the
+  window. Characters and walls are PNG files from `assets/`, text uses
+  `pygame.font` and boxes use `pygame.draw`. The school staff confirmed that
+  all pygame functions are allowed.
 
 ## General Software Architecture
 
@@ -104,7 +103,7 @@ To re-install another copy: `make install MAZE_WHEEL=path/to.whl`.
 | `game/maze.py` | `Maze`, adapter for the external package |
 | `game/entities.py` | `Actor` with subclasses `Player` and `Ghost` |
 | `game/world.py` | `World`: rules, levels, scoring, cheats (no graphics) |
-| `game/painter.py` | `Painter`: loads, resizes and places images |
+| `game/painter.py` | `Painter`: draws on the canvas and scales it to the window |
 | `game/renderer.py` | shows a running game |
 | `game/menus.py` | shows the other screens |
 | `game/app.py` | `App`: window, loop, keyboard |

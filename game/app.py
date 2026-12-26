@@ -1,6 +1,5 @@
 """Window, main loop and keyboard. Drawing is in menus and renderer."""
 
-import time
 from enum import Enum, auto
 from typing import Optional
 
@@ -23,18 +22,6 @@ STEERING = {
     pygame.K_RIGHT: RIGHT, pygame.K_d: RIGHT,
 }
 ENTER = (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE)
-KEYPAD = (pygame.K_KP0, pygame.K_KP1, pygame.K_KP2, pygame.K_KP3,
-          pygame.K_KP4, pygame.K_KP5, pygame.K_KP6, pygame.K_KP7,
-          pygame.K_KP8, pygame.K_KP9)
-ENTER = (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE)
-
-
-def key_to_char(key: int) -> str:
-    """Turn a key code into a character, as MLX gives only key codes."""
-    if key in KEYPAD:
-        return str(KEYPAD.index(key))
-    # Letters, digits and space have their ASCII value as key code.
-    return chr(key).upper() if 0 <= key < 128 else ""
 
 
 class Screen(Enum):
@@ -65,18 +52,16 @@ class App:
         self.scores = Highscores(config.highscore_filename)
         try:
             pygame.display.init()
-            # Start smaller on screens too short for the design size.
-            info = pygame.display.Info()
-            fit = min(1.0, (info.current_w - 40) / WIDTH,
-                      (info.current_h - 90) / HEIGHT)
-            if fit <= 0:
-                fit = 1.0
-            window = pygame.display.set_mode(
-                (round(WIDTH * fit), round(HEIGHT * fit)), pygame.RESIZABLE)
+            # Start smaller on screens too short for the canvas.
+            width, height = pygame.display.get_desktop_sizes()[0]
+            room = pygame.Rect(0, 0, min(WIDTH, width - 40),
+                               min(HEIGHT, height - 90))
+            size = pygame.Rect(0, 0, WIDTH, HEIGHT).fit(room).size
+            pygame.display.set_mode(size, pygame.RESIZABLE)
         except pygame.error as error:
             raise ConfigError(f"cannot open a window: {error}")
         pygame.display.set_caption("Gum Rush")
-        self.painter = Painter(window)
+        self.painter = Painter()
         self.world: Optional[World] = None
         self.screen = Screen.MENU
         self.choice = 0
@@ -87,17 +72,17 @@ class App:
 
     def run(self) -> None:
         """Main loop until the window is closed."""
-        previous = time.monotonic()
+        timer = pygame.time.Clock()
         try:
             while self.running:
-                now = time.monotonic()
-                elapsed, previous = min(now - previous, 0.1), now
+                # Wait to keep 60 frames per second; get seconds elapsed.
+                elapsed = min(timer.tick(FPS) / 1000, 0.1)
                 for event in pygame.event.get():
                     self.handle(event)
                 self.update(elapsed)
                 self.draw()
+                self.painter.show(pygame.display.get_surface())
                 pygame.display.flip()
-                time.sleep(max(0.0, 1 / FPS - (time.monotonic() - now)))
         finally:
             pygame.quit()
 
@@ -241,7 +226,7 @@ class App:
         elif event.key == pygame.K_BACKSPACE:
             self.name = self.name[:-1]
         elif len(self.name) < highscores.MAX_NAME:
-            char = key_to_char(event.key)
+            char = event.unicode.upper()
             if highscores.is_name_char(char):
                 self.name += char
 
@@ -253,9 +238,8 @@ class App:
         self._open(Screen.MENU)
 
     def draw(self) -> None:
-        """Paint the current screen at the window's current size."""
+        """Paint the current screen on the canvas."""
         painter = self.painter
-        painter.fit(pygame.display.get_surface())
         painter.clear()
         world = self.world
         if world and self.screen in (Screen.GAME, Screen.PAUSE):

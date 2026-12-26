@@ -3,7 +3,7 @@
 ## Choices
 | Topic | Choice | Reason |
 |---|---|---|
-| Graphics | pygame, pixel operations only | stays within MLX equivalents |
+| Graphics | pygame on a fixed canvas, scaled to the window | short code; staff allow all pygame functions |
 | Rules | `World` has no graphics | testable without a window |
 | Config and scores | JSON | standard library, readable |
 | Ghost paths | breadth-first distance | mazes are small and have loops |

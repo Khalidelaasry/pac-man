@@ -6,11 +6,11 @@ from pathlib import Path
 import pygame
 import pytest
 
-from game.app import key_to_char
+from game.app import App, Screen
 from game.config import ConfigError, load_config, parse_config, strip_comments
 from game.highscores import Highscores
 from game.maze import build_maze
-from game.painter import CHARACTERS, LOOKS, Painter
+from game.painter import BACKGROUND, Painter
 from game.world import DYING_TIME, READY_TIME, Phase, World
 
 
@@ -152,48 +152,44 @@ def test_all_levels_can_be_won() -> None:
 
 
 def test_every_picture_has_visible_pixels() -> None:
-    """Each animation frame and character can be shown."""
-    painter = Painter(pygame.Surface((800, 720)))
-    for look in LOOKS:
-        for step in range(4):
-            painter.hero(50, 50, 40, look, step % 3)
-            painter.ghost(90, 90, 40, step, step, look)
-            painter.ghost(90, 90, 40, step, step, look, 1 + step % 2)
-    painter.text(CHARACTERS, 400, 300, 1)
-    for key, picture in painter.cache.items():
-        if key[0] != "font":  # the space letter is blank on purpose
-            assert any(picture.get_at((x, y)).a
-                       for x in range(picture.get_width())
-                       for y in range(picture.get_height())), key
+    """Each animation frame can be shown."""
+    painter = Painter()
+    for name, rows in painter.sheets.items():
+        for row in rows:
+            for picture in row:
+                assert picture.get_bounding_rect().width > 0, name
 
 
 def test_missing_asset_is_a_clean_error(tmp_path: Path) -> None:
     """A missing image stops with a readable message."""
     with pytest.raises(ConfigError, match="cannot load image"):
-        Painter(pygame.Surface((800, 720)), str(tmp_path))
+        Painter(str(tmp_path))
 
 
-def test_no_forbidden_pygame_calls() -> None:
-    """The game avoids calls that have no MLX counterpart."""
-    banned = ("pygame.draw", "pygame.font", "pygame.transform",
-              ".fill(", ".unicode")
-    for source in Path(__file__).parent.parent.glob("game/*.py"):
-        text = source.read_text(encoding="utf-8")
-        assert not [word for word in banned if word in text], source.name
-
-
-def test_key_codes_become_name_characters() -> None:
-    """Names are built from key codes only."""
-    keys = (pygame.K_a, pygame.K_7, pygame.K_KP3, pygame.K_SPACE)
-    assert "".join(key_to_char(key) for key in keys) == "A73 "
-    assert key_to_char(pygame.K_F1) == ""
+def test_typing_a_player_name(tmp_path: Path,
+                              monkeypatch: pytest.MonkeyPatch) -> None:
+    """Typed characters build the name; other keys are ignored."""
+    monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
+    app = App(parse_config(
+        {"highscore_filename": str(tmp_path / "h.json")}))
+    app.screen = Screen.NAME
+    for char in ("a", "7", " ", "!", "\u00e9", ""):
+        app.handle(pygame.event.Event(pygame.KEYDOWN, key=0, unicode=char))
+    assert app.name == "A7 "
+    pygame.quit()
 
 
 @pytest.mark.parametrize("size", [(400, 360), (800, 720), (1920, 1009)])
 def test_screen_scales_and_stays_centered(size: "tuple[int, int]") -> None:
-    """The design screen fits any window and keeps its shape."""
-    painter = Painter(pygame.Surface(size))
+    """The canvas fits any window, keeps its shape and stays centered."""
+    painter = Painter()
+    painter.canvas.fill((255, 255, 255))
+    window = pygame.Surface(size)
+    painter.show(window)
+    window.set_colorkey(BACKGROUND)  # ignore the empty borders
+    shown = window.get_bounding_rect()
     zoom = min(size[0] / 800, size[1] / 720)
-    assert painter.zoom == pytest.approx(zoom)
-    assert abs(2 * painter.left + 800 * zoom - size[0]) <= 1
-    assert abs(2 * painter.top + 720 * zoom - size[1]) <= 1
+    assert abs(shown.width - 800 * zoom) <= 1
+    assert abs(shown.height - 720 * zoom) <= 1
+    assert abs(shown.centerx - size[0] / 2) <= 1
+    assert abs(shown.centery - size[1] / 2) <= 1
