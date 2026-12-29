@@ -145,9 +145,10 @@ def draw_end(painter: Painter, world: World, name: str,
         bounce = abs(math.sin(clock * 4)) * 14
         painter.hero(MIDDLE, 285 - bounce, 70, mouth=2)
     else:
-        painter.hero(MIDDLE, 285, 70)
-        for kind, x in ((0, 300), (1, 500)):
-            painter.ghost(x, 290, 60, kind, int(clock * 6), scared=1)
+        painter.hero(400, 285, 70)
+        step = int(clock * 6)
+        painter.ghost(300, 290, 60, 0, step, scared=1)
+        painter.ghost(500, 290, 60, 1, step, scared=1)
     painter.text(f"FINAL SCORE  {world.score}", MIDDLE, 360, 4)
     painter.text("ENTER YOUR NAME", MIDDLE, 440, 3, "grey")
     painter.box(266, 486, 268, 58)
