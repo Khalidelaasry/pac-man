@@ -14,9 +14,15 @@ MYPY_FLAGS := --warn-return-any --warn-unused-ignores \
 .PHONY: install run debug clean lint lint-strict test package
 
 $(PY):
-	$(PYTHON) -m venv $(VENV)
+	$(PYTHON) -m venv --without-pip --system-site-packages $(VENV)
 
 install: $(PY)
+	@if ! $(PY) -m pip --version >/dev/null 2>&1; then \
+		if ! $(PY) -m ensurepip --upgrade --default-pip; then \
+			site_packages=$$($(PY) -c 'import sysconfig; print(sysconfig.get_path("purelib"))'); \
+			$(PYTHON) -m pip install --target "$$site_packages" pip; \
+		fi; \
+	fi
 	$(PY) -m pip install -r requirements.txt
 	$(PY) -m pip install --force-reinstall $(MAZE_WHEEL)
 
