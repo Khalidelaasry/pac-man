@@ -100,7 +100,7 @@ def draw_gums(painter: Painter, grid: Grid, world: World,
 
         painter.centered("gum", px, py, gum_size)
 
-    berry_size = grid.tile * (0.8 + 0.15 * math.sin(clock * 7))
+    berry_size = grid.tile * 0.8
 
     for x, y in world.super_pacgums:
 
