@@ -68,19 +68,32 @@ def draw_menu(painter: Painter, selected: int, best: int,
 
 
 def draw_chase(painter: Painter, clock: float) -> None:
-    """Ghosts chase the frog to the right, then the frog chases back."""
-    part = (clock % 9) / 9  # 0 to 1, repeats every 9 seconds
+    """Animate the chase in the main menu."""
+
+    part = (clock % 9) / 9
     step = int(clock * 8)
-    fleeing = part < 0.5
-    if fleeing:
+
+    if part < 0.5:
         x = -174 + part * 2400
-        look, gap, scared = (1, 0), -90, 0
+        look = (1, 0)
+        scared = 0
     else:
         x = 1026 - (part - 0.5) * 2400
-        look, gap, scared = (-1, 0), -90, 1
-    painter.hero(x, 206, 52, look, (0, 1, 2, 1)[step % 4])
+        look = (-1, 0)
+        scared = 1
+
+    frames = (0, 1, 2, 1)
+    mouth = frames[step % 4]
+
+    painter.hero(x, 206, 52, look, mouth)
+
+    ghost_x = x - 90
+
     for kind in range(4):
-        painter.ghost(x + gap - kind * 56, 205, 50, kind, step, look, scared)
+        painter.ghost(ghost_x, 205, 50,
+                      kind, step, look, scared)
+
+        ghost_x -= 56
 
 
 def draw_scores(painter: Painter, entries: List[Entry]) -> None:
